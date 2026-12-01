@@ -1,5 +1,6 @@
 import { motion, useReducedMotion } from 'motion/react';
 import { Sparkles, GraduationCap, Heart } from 'lucide-react';
+import { ChristmasGarland } from './ChristmasGarland';
 
 export function AboutSection() {
   const shouldReduceMotion = useReducedMotion();
@@ -118,8 +119,9 @@ export function AboutSection() {
                         boxShadow: '0 8px 20px -6px rgba(190,42,82,0.1)',
                       }
                 }
-                className="flex items-start gap-4 rounded-xl border border-[#EAE3E6] bg-white p-5 sm:p-6 shadow-xs transition-all duration-200 cursor-default"
+                className="relative flex items-start gap-4 rounded-xl border border-[#EAE3E6] bg-white p-5 sm:p-6 shadow-xs transition-all duration-200 cursor-default"
               >
+                <ChristmasGarland />
                 <span className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#BE2A52]/10 text-[#BE2A52]">
                   <item.icon className="h-5 w-5" aria-hidden="true" />
                 </span>
@@ -138,6 +140,7 @@ export function AboutSection() {
               transition={{ duration: 0.45, delay: 0.35, ease: [0.22, 1, 0.36, 1] }}
               className="rounded-xl border border-[#BE2A52]/25 bg-gradient-to-br from-[#BE2A52]/5 to-[#BE2A52]/10 p-5 sm:p-6 shadow-xs relative overflow-hidden"
             >
+              <ChristmasGarland />
               <span
                 aria-hidden="true"
                 className="absolute -right-4 -bottom-4 text-7xl font-serif text-[#BE2A52]/10 select-none pointer-events-none"

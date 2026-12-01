@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { CAPABILITIES_LIST, PORTFOLIO_PROFILE, type SkillCategory } from '../data/portfolioData';
 import { motion, useReducedMotion } from 'motion/react';
 import { Award, Globe2 } from 'lucide-react';
+import { ChristmasGarland } from './ChristmasGarland';
 
 const FILTER_TABS: { id: SkillCategory; label: string }[] = [
   { id: 'all', label: 'All Capabilities' },
@@ -103,8 +104,9 @@ export function SkillsSection() {
                     boxShadow: '0 12px 28px -8px rgba(190,42,82,0.12)',
                   }
             }
-            className="flex flex-col justify-between rounded-2xl border border-[#EAE3E6] bg-white p-6 transition-all duration-200 shadow-xs group"
+            className="group relative flex flex-col justify-between rounded-2xl border border-[#EAE3E6] bg-white p-6 transition-all duration-200 shadow-xs"
           >
+            <ChristmasGarland />
             <div>
               <div className="flex items-center justify-between text-xs mb-4">
                 <span className="font-serif italic text-2xl leading-none tabular-nums text-[#BE2A52] group-hover:scale-110 transition-transform origin-left">
@@ -137,8 +139,9 @@ export function SkillsSection() {
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, amount: 0.2 }}
         transition={{ duration: 0.5, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
-        className="mt-8 rounded-2xl border border-[#EAE3E6] bg-white px-6 py-5 sm:px-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 shadow-xs"
+        className="relative mt-8 rounded-2xl border border-[#EAE3E6] bg-white px-6 py-5 sm:px-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 shadow-xs"
       >
+        <ChristmasGarland />
         <div>
           <p className="font-mono text-xs font-semibold text-[#BE2A52] tracking-wider uppercase flex items-center gap-2">
             <Globe2 className="h-4 w-4" />

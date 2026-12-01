@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { Check, Copy, Mail, MapPin, Phone, Send, MessageSquare } from 'lucide-react';
 import { motion, useReducedMotion } from 'motion/react';
 import { PORTFOLIO_PROFILE } from '../data/portfolioData';
+import { ChristmasGarland } from './ChristmasGarland';
 
 type CopyField = 'phone' | 'email' | 'address' | 'message' | null;
 
@@ -91,7 +92,8 @@ export function ContactSection() {
               </p>
             </div>
 
-            <div className="rounded-2xl border border-[#EAE3E6] bg-white divide-y divide-[#F0E9EC] shadow-xs overflow-hidden">
+            <div className="relative rounded-2xl border border-[#EAE3E6] bg-white shadow-xs overflow-hidden">
+              <ChristmasGarland />
               {/* Phone */}
               <div className="flex items-center justify-between gap-4 p-5 hover:bg-[#FAF4F6] transition-colors">
                 <div className="min-w-0">
@@ -128,7 +130,7 @@ export function ContactSection() {
               </div>
 
               {/* Email */}
-              <div className="flex items-center justify-between gap-4 p-5 hover:bg-[#FAF4F6] transition-colors">
+              <div className="flex items-center justify-between gap-4 border-t border-[#F0E9EC] p-5 hover:bg-[#FAF4F6] transition-colors">
                 <div className="min-w-0">
                   <p className="text-xs text-[#71717A] flex items-center gap-1.5">
                     <Mail className="h-3.5 w-3.5 text-[#BE2A52]" aria-hidden="true" />
@@ -163,7 +165,7 @@ export function ContactSection() {
               </div>
 
               {/* Address */}
-              <div className="flex items-start justify-between gap-4 p-5 hover:bg-[#FAF4F6] transition-colors">
+              <div className="flex items-start justify-between gap-4 border-t border-[#F0E9EC] p-5 hover:bg-[#FAF4F6] transition-colors">
                 <div className="min-w-0">
                   <p className="text-xs text-[#71717A] flex items-center gap-1.5">
                     <MapPin className="h-3.5 w-3.5 text-[#BE2A52]" aria-hidden="true" />
@@ -202,7 +204,7 @@ export function ContactSection() {
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true, amount: 0.2 }}
             transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-            className="lg:col-span-7"
+            className="relative lg:col-span-7"
           >
             <form
               onSubmit={handleSubmit}
@@ -353,6 +355,7 @@ export function ContactSection() {
                 </button>
               </div>
             </form>
+            <ChristmasGarland />
           </motion.div>
         </div>
       </div>

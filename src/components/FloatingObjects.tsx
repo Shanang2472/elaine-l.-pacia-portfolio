@@ -284,14 +284,29 @@ function drawSnowflake(ctx: CanvasRenderingContext2D, p: Particle, t: number) {
 function drawSnow(ctx: CanvasRenderingContext2D, p: Particle) {
   const color = SNOW_COLORS[p.colorIdx % SNOW_COLORS.length];
   const scale = 0.65 + 0.35 * p.z;
+  const radius = p.size * scale;
 
   ctx.save();
   ctx.globalAlpha = p.opacity;
-  ctx.fillStyle = color;
-  ctx.shadowColor = '#B8D9F5';
-  ctx.shadowBlur = p.size * 1.5;
+  ctx.shadowColor = '#DDF3FF';
+  ctx.shadowBlur = radius * 2.2;
+  const snowGradient = ctx.createRadialGradient(
+    p.x - radius * 0.35, p.y - radius * 0.38, radius * 0.04,
+    p.x, p.y, radius,
+  );
+  snowGradient.addColorStop(0, '#FFFFFF');
+  snowGradient.addColorStop(0.35, color);
+  snowGradient.addColorStop(1, '#A6D8F0');
+  ctx.fillStyle = snowGradient;
   ctx.beginPath();
-  ctx.arc(p.x, p.y, p.size * scale, 0, Math.PI * 2);
+  ctx.arc(p.x, p.y, radius, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.globalAlpha = p.opacity * 0.55;
+  ctx.shadowBlur = 0;
+  ctx.fillStyle = '#FFFFFF';
+  ctx.beginPath();
+  ctx.arc(p.x - radius * 0.28, p.y - radius * 0.3, Math.max(0.6, radius * 0.25), 0, Math.PI * 2);
   ctx.fill();
   ctx.restore();
 }
@@ -305,24 +320,7 @@ function drawGift(ctx: CanvasRenderingContext2D, p: Particle, t: number) {
   ctx.translate(p.x + sway, p.y);
   ctx.rotate(p.rz * 0.2);
   ctx.globalAlpha = p.opacity;
-  ctx.shadowColor = '#7A1535';
-  ctx.shadowBlur = 10;
-
-  ctx.fillStyle = boxColor;
-  ctx.fillRect(-size, -size * 0.05, size * 2, size * 1.25);
-  ctx.fillRect(-size * 1.12, -size * 0.32, size * 2.24, size * 0.34);
-
-  ctx.shadowBlur = 0;
-  ctx.fillStyle = '#FFF1B8';
-  ctx.fillRect(-size * 0.11, -size * 0.32, size * 0.22, size * 1.52);
-  ctx.fillRect(-size * 1.12, -size * 0.2, size * 2.24, size * 0.12);
-
-  ctx.lineWidth = Math.max(1.5, size * 0.12);
-  ctx.strokeStyle = '#FFF1B8';
-  ctx.beginPath();
-  ctx.ellipse(-size * 0.2, -size * 0.42, size * 0.2, size * 0.12, -0.5, 0, Math.PI * 2);
-  ctx.ellipse(size * 0.2, -size * 0.42, size * 0.2, size * 0.12, 0.5, 0, Math.PI * 2);
-  ctx.stroke();
+  drawWrappedGift(ctx, 0, -size * 0.05, size * 2, size * 1.25, boxColor);
   ctx.restore();
 }
 
@@ -369,67 +367,160 @@ function drawChristmasTree(ctx: CanvasRenderingContext2D, width: number, height:
   const base = height - 12;
 
   ctx.save();
-  ctx.globalAlpha = 0.94;
-  ctx.shadowColor = '#064E3B';
-  ctx.shadowBlur = 22;
+  ctx.globalAlpha = 0.97;
+  ctx.shadowColor = '#082F25';
+  ctx.shadowBlur = 18;
+  const trunkGradient = ctx.createLinearGradient(centerX - treeWidth * 0.08, 0, centerX + treeWidth * 0.08, 0);
+  trunkGradient.addColorStop(0, '#4D3023');
+  trunkGradient.addColorStop(0.45, '#9A6842');
+  trunkGradient.addColorStop(1, '#3C281F');
+  ctx.fillStyle = trunkGradient;
+  ctx.beginPath();
+  ctx.moveTo(centerX - treeWidth * 0.07, base - treeHeight * 0.15);
+  ctx.lineTo(centerX + treeWidth * 0.07, base - treeHeight * 0.15);
+  ctx.lineTo(centerX + treeWidth * 0.09, base);
+  ctx.lineTo(centerX - treeWidth * 0.09, base);
+  ctx.closePath();
+  ctx.fill();
 
-  ctx.fillStyle = '#79502F';
-  ctx.fillRect(centerX - treeWidth * 0.075, base - treeHeight * 0.12, treeWidth * 0.15, treeHeight * 0.12);
-
-  const tiers = [
-    { y: 0, width: 0.38, height: 0.38, color: '#168A56' },
-    { y: 0.2, width: 0.62, height: 0.43, color: '#0E754A' },
-    { y: 0.43, width: 0.82, height: 0.46, color: '#0B6844' },
-    { y: 0.68, width: 1, height: 0.48, color: '#07583D' },
-  ];
-
-  for (const tier of tiers) {
-    const tierTop = top + treeHeight * tier.y;
-    const tierBase = Math.min(base - treeHeight * 0.08, tierTop + treeHeight * tier.height);
-    const halfWidth = treeWidth * tier.width * 0.5;
+  ctx.shadowBlur = 0;
+  for (let tier = 0; tier < 8; tier += 1) {
+    const progress = tier / 7;
+    const tierTop = top + treeHeight * (0.1 + progress * 0.72);
+    const tierHeight = treeHeight * (0.16 - progress * 0.025);
+    const halfWidth = treeWidth * (0.12 + progress * 0.38);
+    const tierBase = tierTop + tierHeight;
 
     ctx.beginPath();
-    ctx.moveTo(centerX, tierTop);
-    ctx.lineTo(centerX - halfWidth, tierBase);
-    ctx.quadraticCurveTo(centerX, tierBase + treeHeight * 0.035, centerX + halfWidth, tierBase);
+    ctx.moveTo(centerX, tierTop - tierHeight * 0.18);
+    ctx.quadraticCurveTo(centerX - halfWidth * 0.34, tierTop + tierHeight * 0.12, centerX - halfWidth, tierBase);
+    ctx.quadraticCurveTo(centerX - halfWidth * 0.72, tierBase + tierHeight * 0.12, centerX, tierBase + tierHeight * 0.02);
+    ctx.quadraticCurveTo(centerX + halfWidth * 0.72, tierBase + tierHeight * 0.12, centerX + halfWidth, tierBase);
+    ctx.quadraticCurveTo(centerX + halfWidth * 0.34, tierTop + tierHeight * 0.12, centerX, tierTop - tierHeight * 0.18);
     ctx.closePath();
-    ctx.fillStyle = tier.color;
+
+    const branchGradient = ctx.createLinearGradient(0, tierTop, 0, tierBase + tierHeight * 0.1);
+    branchGradient.addColorStop(0, '#2B8A58');
+    branchGradient.addColorStop(0.48, '#12613F');
+    branchGradient.addColorStop(1, '#073E2D');
+    ctx.fillStyle = branchGradient;
     ctx.fill();
 
+    ctx.strokeStyle = '#073B2C';
+    ctx.lineWidth = Math.max(1.5, treeWidth * 0.008);
+    ctx.stroke();
+
+    for (const side of [-1, 1]) {
+      for (let needle = 0; needle < 20; needle += 1) {
+        const needleProgress = needle / 19;
+        const x = centerX + side * halfWidth * (0.15 + needleProgress * 0.82);
+        const y = tierTop + tierHeight * (0.18 + needleProgress * 0.7);
+        const needleLength = treeWidth * (0.035 + ((needle + tier) % 4) * 0.006);
+        const shade = (needle + tier) % 3;
+
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.lineTo(x + side * needleLength, y - needleLength * 0.52);
+        ctx.strokeStyle = shade === 0 ? '#3FA66D' : shade === 1 ? '#1B754B' : '#0B5137';
+        ctx.lineWidth = Math.max(1, treeWidth * 0.006);
+        ctx.lineCap = 'round';
+        ctx.stroke();
+      }
+    }
+
     ctx.beginPath();
-    ctx.moveTo(centerX - halfWidth * 0.75, tierBase - treeHeight * 0.04);
-    ctx.quadraticCurveTo(centerX, tierBase + treeHeight * 0.015, centerX + halfWidth * 0.75, tierBase - treeHeight * 0.04);
-    ctx.strokeStyle = '#49B675';
-    ctx.lineWidth = Math.max(2, treeWidth * 0.012);
+    ctx.moveTo(centerX - halfWidth * 0.72, tierBase - tierHeight * 0.12);
+    ctx.quadraticCurveTo(centerX, tierBase + tierHeight * 0.06, centerX + halfWidth * 0.72, tierBase - tierHeight * 0.12);
+    ctx.strokeStyle = 'rgba(207, 231, 211, 0.3)';
+    ctx.lineWidth = Math.max(1.5, treeWidth * 0.012);
     ctx.stroke();
   }
 
-  ctx.shadowBlur = 0;
-  const garland = ['#FFD166', '#FF6B6B', '#73D2FF', '#FFF1B8'];
+  const lightPoints: { x: number; y: number; color: string }[] = [];
+  for (let index = 0; index < 27; index += 1) {
+    const progress = index / 26;
+    const y = top + treeHeight * (0.15 + progress * 0.7);
+    const widthAtHeight = treeWidth * (0.14 + progress * 0.35);
+    lightPoints.push({
+      x: centerX + Math.sin(progress * Math.PI * 8) * widthAtHeight,
+      y,
+      color: ['#FFD166', '#F6BD60', '#E76F51', '#F4E1A1'][index % 4],
+    });
+  }
+
+  ctx.beginPath();
+  lightPoints.forEach(({ x, y }, index) => {
+    if (index === 0) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
+  });
+  ctx.strokeStyle = '#D6B66A';
+  ctx.lineWidth = Math.max(1, treeWidth * 0.006);
+  ctx.stroke();
+
+  lightPoints.forEach(({ x, y, color }, index) => {
+    const twinkle = (Math.sin(t * 0.004 + index * 1.8) + 1) / 2;
+    const radius = treeWidth * 0.012;
+    ctx.save();
+    ctx.globalAlpha = 0.65 + twinkle * 0.35;
+    ctx.shadowColor = color;
+    ctx.shadowBlur = 4 + twinkle * 8;
+    const bulbGradient = ctx.createRadialGradient(x - radius * 0.3, y - radius * 0.35, 0.5, x, y, radius * 1.4);
+    bulbGradient.addColorStop(0, '#FFFBE8');
+    bulbGradient.addColorStop(0.4, color);
+    bulbGradient.addColorStop(1, '#8B3A24');
+    ctx.fillStyle = bulbGradient;
+    ctx.beginPath();
+    ctx.arc(x, y, radius, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  });
+
   const ornaments = [
-    [0.42, 0.3], [0.58, 0.34], [0.34, 0.49], [0.67, 0.53],
-    [0.25, 0.66], [0.48, 0.62], [0.75, 0.7], [0.37, 0.82], [0.62, 0.84],
+    { x: 0.42, y: 0.31, color: '#B72532' }, { x: 0.59, y: 0.37, color: '#D6A43A' },
+    { x: 0.34, y: 0.48, color: '#154F78' }, { x: 0.68, y: 0.52, color: '#B72532' },
+    { x: 0.25, y: 0.65, color: '#D6A43A' }, { x: 0.48, y: 0.61, color: '#B72532' },
+    { x: 0.75, y: 0.69, color: '#154F78' }, { x: 0.37, y: 0.81, color: '#D6A43A' },
+    { x: 0.62, y: 0.83, color: '#B72532' },
   ];
 
-  ornaments.forEach(([x, y], index) => {
-    const twinkle = 0.7 + 0.3 * Math.sin(t * 0.003 + index);
-    const radius = treeWidth * (index % 3 === 0 ? 0.027 : 0.021);
+  ornaments.forEach(({ x, y, color }, index) => {
+    const ornamentX = centerX + (x - 0.5) * treeWidth;
+    const ornamentY = top + y * treeHeight;
+    const radius = treeWidth * (index % 3 === 0 ? 0.027 : 0.022);
+
+    ctx.save();
+    ctx.shadowColor = color;
+    ctx.shadowBlur = 5;
+    ctx.fillStyle = '#D5B879';
+    ctx.fillRect(ornamentX - radius * 0.25, ornamentY - radius * 1.2, radius * 0.5, radius * 0.55);
+
+    const ornamentGradient = ctx.createRadialGradient(
+      ornamentX - radius * 0.38, ornamentY - radius * 0.4, radius * 0.05,
+      ornamentX, ornamentY, radius * 1.15,
+    );
+    ornamentGradient.addColorStop(0, '#FFF4D6');
+    ornamentGradient.addColorStop(0.24, color);
+    ornamentGradient.addColorStop(1, '#341F21');
+    ctx.fillStyle = ornamentGradient;
     ctx.beginPath();
-    ctx.arc(centerX + (x - 0.5) * treeWidth, top + y * treeHeight, radius, 0, Math.PI * 2);
-    ctx.fillStyle = garland[index % garland.length];
-    ctx.globalAlpha = 0.65 + twinkle * 0.35;
-    ctx.shadowColor = garland[index % garland.length];
-    ctx.shadowBlur = 8 * twinkle;
+    ctx.arc(ornamentX, ornamentY, radius, 0, Math.PI * 2);
     ctx.fill();
+    ctx.restore();
   });
 
   const starX = centerX;
   const starY = top + treeHeight * 0.015;
-  const outerRadius = treeWidth * 0.12;
-  const innerRadius = outerRadius * 0.45;
+  const outerRadius = treeWidth * 0.105;
+  const innerRadius = outerRadius * 0.43;
+  ctx.save();
   ctx.globalAlpha = 1;
   ctx.shadowColor = '#FFD166';
-  ctx.shadowBlur = 18 + Math.sin(t * 0.004) * 7;
+  ctx.shadowBlur = 16 + Math.sin(t * 0.004) * 7;
+  const starGradient = ctx.createRadialGradient(starX, starY, 1, starX, starY, outerRadius);
+  starGradient.addColorStop(0, '#FFFDEB');
+  starGradient.addColorStop(0.55, '#FFD166');
+  starGradient.addColorStop(1, '#A96A17');
+  ctx.fillStyle = starGradient;
   ctx.beginPath();
   for (let point = 0; point < 10; point += 1) {
     const angle = -Math.PI / 2 + (point * Math.PI) / 5;
@@ -440,21 +531,278 @@ function drawChristmasTree(ctx: CanvasRenderingContext2D, width: number, height:
     else ctx.lineTo(x, y);
   }
   ctx.closePath();
-  ctx.fillStyle = '#FFE27A';
   ctx.fill();
+  ctx.strokeStyle = '#FFF3BE';
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+  ctx.restore();
 
   const gifts = [
-    { x: centerX - treeWidth * 0.3, y: base - treeHeight * 0.09, w: treeWidth * 0.23, color: '#E63946' },
-    { x: centerX + treeWidth * 0.08, y: base - treeHeight * 0.1, w: treeWidth * 0.28, color: '#7B2CBF' },
+    { x: centerX - treeWidth * 0.3, y: base - treeHeight * 0.09, w: treeWidth * 0.23, color: '#A92C38' },
+    { x: centerX + treeWidth * 0.08, y: base - treeHeight * 0.1, w: treeWidth * 0.28, color: '#244C72' },
   ];
   gifts.forEach(({ x, y, w, color }) => {
-    ctx.globalAlpha = 1;
-    ctx.fillStyle = color;
-    ctx.fillRect(x, y, w, treeHeight * 0.09);
-    ctx.fillStyle = '#FFF1B8';
-    ctx.fillRect(x + w * 0.43, y, w * 0.14, treeHeight * 0.09);
-    ctx.fillRect(x, y + treeHeight * 0.035, w, treeHeight * 0.018);
+    drawWrappedGift(ctx, x + w / 2, y, w, treeHeight * 0.09, color);
   });
+
+  ctx.restore();
+}
+
+function drawWrappedGift(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  width: number,
+  height: number,
+  color: string,
+) {
+  const ribbonWidth = Math.max(2, width * 0.12);
+  const depth = height * 0.13;
+
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.shadowColor = 'rgba(20, 25, 20, 0.35)';
+  ctx.shadowBlur = height * 0.18;
+
+  const frontGradient = ctx.createLinearGradient(-width / 2, 0, width / 2, height);
+  frontGradient.addColorStop(0, '#FFF2D6');
+  frontGradient.addColorStop(0.1, color);
+  frontGradient.addColorStop(1, '#281F25');
+  ctx.fillStyle = frontGradient;
+  ctx.fillRect(-width / 2, depth, width, height - depth);
+
+  ctx.beginPath();
+  ctx.moveTo(-width / 2, depth);
+  ctx.lineTo(-width / 2 + depth * 0.55, 0);
+  ctx.lineTo(width / 2 + depth * 0.55, 0);
+  ctx.lineTo(width / 2, depth);
+  ctx.closePath();
+  const lidGradient = ctx.createLinearGradient(0, 0, 0, depth);
+  lidGradient.addColorStop(0, '#FFF0D0');
+  lidGradient.addColorStop(1, color);
+  ctx.fillStyle = lidGradient;
+  ctx.fill();
+
+  ctx.shadowBlur = 0;
+  const ribbonGradient = ctx.createLinearGradient(-ribbonWidth / 2, 0, ribbonWidth / 2, 0);
+  ribbonGradient.addColorStop(0, '#A98235');
+  ribbonGradient.addColorStop(0.5, '#FFF1B8');
+  ribbonGradient.addColorStop(1, '#9B742B');
+  ctx.fillStyle = ribbonGradient;
+  ctx.fillRect(-ribbonWidth / 2, 0, ribbonWidth, height);
+  ctx.fillRect(-width / 2 + depth * 0.3, depth * 0.37, width - depth * 0.1, Math.max(2, depth * 0.34));
+
+  ctx.beginPath();
+  ctx.ellipse(-ribbonWidth * 0.9, -depth * 0.28, ribbonWidth * 0.95, depth * 0.42, -0.48, 0, Math.PI * 2);
+  ctx.ellipse(ribbonWidth * 0.9, -depth * 0.28, ribbonWidth * 0.95, depth * 0.42, 0.48, 0, Math.PI * 2);
+  ctx.fillStyle = '#F5D681';
+  ctx.fill();
+  ctx.strokeStyle = '#9B742B';
+  ctx.lineWidth = Math.max(0.7, ribbonWidth * 0.09);
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.arc(0, -depth * 0.2, ribbonWidth * 0.24, 0, Math.PI * 2);
+  ctx.fillStyle = '#FFF5D0';
+  ctx.fill();
+  ctx.restore();
+}
+
+function drawChristmasLights(ctx: CanvasRenderingContext2D, width: number, t: number) {
+  const y = 82;
+  const arcHeight = Math.min(34, width * 0.045);
+  const bulbColors = ['#E63946', '#FFD166', '#168A56', '#73D2FF'];
+
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(0, y);
+  ctx.quadraticCurveTo(width * 0.5, y + arcHeight * 2, width, y);
+  ctx.strokeStyle = '#47755C';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  for (let index = 0; index < 12; index += 1) {
+    const progress = index / 11;
+    const x = width * progress;
+    const bulbY = y + Math.sin(progress * Math.PI) * arcHeight * 2;
+    const color = bulbColors[index % bulbColors.length];
+    const glow = (Math.sin(t * 0.006 + index * 1.7) + 1) / 2;
+
+    ctx.beginPath();
+    ctx.moveTo(x, bulbY);
+    ctx.lineTo(x, bulbY + 6);
+    ctx.strokeStyle = '#47755C';
+    ctx.lineWidth = 1.8;
+    ctx.stroke();
+
+    const glassY = bulbY + 13;
+    const radius = 4 + glow * 1.5;
+    const halo = ctx.createRadialGradient(x, glassY, radius * 0.25, x, glassY, radius * 3.2);
+    halo.addColorStop(0, color + '88');
+    halo.addColorStop(1, color + '00');
+    ctx.globalAlpha = 0.25 + glow * 0.45;
+    ctx.fillStyle = halo;
+    ctx.beginPath();
+    ctx.arc(x, glassY, radius * 3.2, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = '#453A2F';
+    ctx.fillRect(x - radius * 0.48, bulbY + 5, radius * 0.96, radius * 1.1);
+    ctx.fillStyle = '#B89B69';
+    ctx.fillRect(x - radius * 0.4, bulbY + 5, radius * 0.8, radius * 0.28);
+
+    const glass = ctx.createRadialGradient(
+      x - radius * 0.32, glassY - radius * 0.34, radius * 0.06,
+      x, glassY, radius * 1.2,
+    );
+    glass.addColorStop(0, '#FFFDF1');
+    glass.addColorStop(0.28, color);
+    glass.addColorStop(1, '#462E32');
+    ctx.globalAlpha = 0.45 + glow * 0.55;
+    ctx.shadowColor = color;
+    ctx.shadowBlur = 5 + 15 * glow;
+    ctx.fillStyle = glass;
+    ctx.beginPath();
+    ctx.ellipse(x, glassY, radius * 0.82, radius, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    if (glow > 0.78) {
+      ctx.globalAlpha = glow;
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = '#FFF9E8';
+      ctx.beginPath();
+      ctx.ellipse(x - radius * 0.28, glassY - radius * 0.3, radius * 0.18, radius * 0.3, -0.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  ctx.restore();
+}
+
+function drawParol(ctx: CanvasRenderingContext2D, width: number, t: number) {
+  const size = width < 480 ? 27 : 42;
+  const centerX = width - (width < 480 ? 38 : 68);
+  const centerY = 150;
+  const sway = Math.sin(t * 0.0012) * 2;
+
+  ctx.save();
+  ctx.translate(centerX + sway, centerY);
+  ctx.shadowColor = '#FFD166';
+  ctx.shadowBlur = 18 + Math.sin(t * 0.004) * 6;
+
+  ctx.beginPath();
+  ctx.moveTo(0, -size * 1.7);
+  ctx.lineTo(0, -size);
+  ctx.strokeStyle = '#A67C43';
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+
+  const drawStar = (outerRadius: number, innerRadius: number) => {
+    ctx.beginPath();
+    for (let point = 0; point < 10; point += 1) {
+      const angle = -Math.PI / 2 + (point * Math.PI) / 5;
+      const radius = point % 2 === 0 ? outerRadius : innerRadius;
+      const x = Math.cos(angle) * radius;
+      const y = Math.sin(angle) * radius;
+      if (point === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    ctx.closePath();
+  };
+
+  const drawStarPath = (outerRadius: number, innerRadius: number) => {
+    const points = Array.from({ length: 10 }, (_, point) => {
+      const angle = -Math.PI / 2 + (point * Math.PI) / 5;
+      const radius = point % 2 === 0 ? outerRadius : innerRadius;
+      return { x: Math.cos(angle) * radius, y: Math.sin(angle) * radius };
+    });
+    return points;
+  };
+
+  const outerPoints = drawStarPath(size, size * 0.46);
+  const parolGradient = ctx.createRadialGradient(-size * 0.16, -size * 0.22, size * 0.04, 0, 0, size * 1.12);
+  parolGradient.addColorStop(0, '#FFF9DA');
+  parolGradient.addColorStop(0.22, '#F7D979');
+  parolGradient.addColorStop(0.58, '#D69A35');
+  parolGradient.addColorStop(1, '#7C322C');
+
+  ctx.save();
+  ctx.shadowColor = '#FFD166';
+  ctx.shadowBlur = 20 + Math.sin(t * 0.004) * 7;
+  drawStar(size, size * 0.48);
+  ctx.fillStyle = parolGradient;
+  ctx.fill();
+  ctx.strokeStyle = '#FFF2C0';
+  ctx.lineWidth = 2.5;
+  ctx.stroke();
+
+  ctx.save();
+  drawStar(size * 0.82, size * 0.38);
+  ctx.clip();
+  for (let point = 0; point < outerPoints.length; point += 2) {
+    const start = outerPoints[point];
+    const next = outerPoints[(point + 2) % outerPoints.length];
+    const panel = ctx.createLinearGradient(0, -size, 0, size);
+    panel.addColorStop(0, point % 4 === 0 ? '#F8D56A' : '#E5B54E');
+    panel.addColorStop(1, point % 4 === 0 ? '#B52E37' : '#C9513E');
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(start.x, start.y);
+    ctx.lineTo(next.x, next.y);
+    ctx.closePath();
+    ctx.globalAlpha = 0.52;
+    ctx.fillStyle = panel;
+    ctx.fill();
+    ctx.globalAlpha = 0.65;
+    ctx.strokeStyle = '#FFF0BA';
+    ctx.lineWidth = 0.8;
+    ctx.stroke();
+  }
+  ctx.restore();
+
+  drawStar(size * 0.36, size * 0.16);
+  const centerGlow = ctx.createRadialGradient(-size * 0.06, -size * 0.08, 1, 0, 0, size * 0.4);
+  centerGlow.addColorStop(0, '#FFFFFF');
+  centerGlow.addColorStop(0.4, '#FFF0AE');
+  centerGlow.addColorStop(1, '#E5A638');
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = centerGlow;
+  ctx.fill();
+  ctx.strokeStyle = '#FFF9DC';
+  ctx.lineWidth = 1;
+  ctx.stroke();
+  ctx.restore();
+
+  ctx.shadowBlur = 0;
+  for (const direction of [-1, 1]) {
+    const tailColor = direction < 0 ? '#B52E37' : '#176B45';
+    ctx.beginPath();
+    ctx.moveTo(direction * size * 0.28, size * 0.68);
+    ctx.quadraticCurveTo(direction * size * 0.35, size * 1.05, direction * size * 0.24, size * 1.45);
+    ctx.strokeStyle = tailColor;
+    ctx.lineWidth = size * 0.075;
+    ctx.stroke();
+
+    for (let strand = -1; strand <= 1; strand += 1) {
+      ctx.beginPath();
+      ctx.moveTo(direction * size * (0.28 + strand * 0.07), size * 0.78);
+      ctx.quadraticCurveTo(
+        direction * size * (0.37 + strand * 0.09),
+        size * 1.15,
+        direction * size * (0.24 + strand * 0.1),
+        size * 1.55,
+      );
+      ctx.strokeStyle = strand === 0 ? '#F7D979' : tailColor;
+      ctx.lineWidth = Math.max(0.8, size * 0.018);
+      ctx.stroke();
+    }
+
+    ctx.beginPath();
+    ctx.arc(direction * size * 0.24, size * 1.47, size * 0.06, 0, Math.PI * 2);
+    ctx.fillStyle = '#F7D979';
+    ctx.fill();
+  }
 
   ctx.restore();
 }
@@ -527,9 +875,134 @@ function drawNativity(ctx: CanvasRenderingContext2D, width: number, height: numb
   ctx.stroke();
   ctx.restore();
 
+  const roofPeak = top + sceneHeight * 0.3;
+  const roofEave = top + sceneHeight * 0.49;
+  ctx.save();
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  ctx.strokeStyle = '#553A2B';
+  ctx.lineWidth = sceneWidth * 0.045;
+  ctx.shadowColor = '#3D2D24';
+  ctx.shadowBlur = 7;
+  ctx.beginPath();
+  ctx.moveTo(centerX - sceneWidth * 0.48, roofEave);
+  ctx.lineTo(centerX, roofPeak);
+  ctx.lineTo(centerX + sceneWidth * 0.48, roofEave);
+  ctx.moveTo(centerX - sceneWidth * 0.4, roofEave - sceneHeight * 0.035);
+  ctx.lineTo(centerX - sceneWidth * 0.34, top + sceneHeight * 0.91);
+  ctx.moveTo(centerX + sceneWidth * 0.4, roofEave - sceneHeight * 0.035);
+  ctx.lineTo(centerX + sceneWidth * 0.34, top + sceneHeight * 0.91);
+  ctx.stroke();
+
+  ctx.shadowBlur = 0;
+  ctx.strokeStyle = '#B88A58';
+  ctx.lineWidth = 1.4;
+  for (let slat = 0; slat < 9; slat += 1) {
+    const progress = slat / 8;
+    const x = centerX - sceneWidth * 0.42 + progress * sceneWidth * 0.84;
+    const roofY = roofPeak + Math.abs(progress - 0.5) * sceneHeight * 0.38;
+    ctx.beginPath();
+    ctx.moveTo(x, roofY);
+    ctx.lineTo(x + (progress < 0.5 ? -1 : 1) * sceneWidth * 0.035, roofY + sceneHeight * 0.13);
+    ctx.stroke();
+  }
+  ctx.restore();
+
+  const drawHolyFamilyFigure = (
+    x: number,
+    headY: number,
+    cloakColor: string,
+    hoodColor: string,
+    hairColor: string,
+    haloColor: string,
+  ) => {
+    const headRadius = sceneWidth * 0.065;
+    const figureBottom = top + sceneHeight * 0.91;
+    const robeGradient = ctx.createLinearGradient(x - sceneWidth * 0.13, headY, x + sceneWidth * 0.13, figureBottom);
+    robeGradient.addColorStop(0, hoodColor);
+    robeGradient.addColorStop(0.52, cloakColor);
+    robeGradient.addColorStop(1, '#3B302F');
+
+    ctx.save();
+    ctx.globalAlpha = 0.94;
+
+    const haloGradient = ctx.createRadialGradient(x, headY, headRadius * 0.7, x, headY, headRadius * 2.4);
+    haloGradient.addColorStop(0, haloColor + 'A0');
+    haloGradient.addColorStop(1, haloColor + '00');
+    ctx.fillStyle = haloGradient;
+    ctx.beginPath();
+    ctx.arc(x, headY, headRadius * 2.4, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.strokeStyle = '#E7C978';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.ellipse(x, headY, headRadius * 1.45, headRadius * 1.65, 0, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(x, headY + headRadius * 0.72);
+    ctx.quadraticCurveTo(x - sceneWidth * 0.16, headY + headRadius * 1.05, x - sceneWidth * 0.17, figureBottom);
+    ctx.quadraticCurveTo(x, figureBottom + sceneHeight * 0.025, x + sceneWidth * 0.17, figureBottom);
+    ctx.quadraticCurveTo(x + sceneWidth * 0.15, headY + headRadius * 1.05, x, headY + headRadius * 0.72);
+    ctx.closePath();
+    ctx.fillStyle = robeGradient;
+    ctx.fill();
+
+    ctx.strokeStyle = 'rgba(255, 232, 190, 0.38)';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(x - sceneWidth * 0.08, headY + headRadius * 1.8);
+    ctx.quadraticCurveTo(x - sceneWidth * 0.02, headY + headRadius * 2.8, x - sceneWidth * 0.07, figureBottom - sceneHeight * 0.05);
+    ctx.moveTo(x + sceneWidth * 0.04, headY + headRadius * 1.7);
+    ctx.quadraticCurveTo(x + sceneWidth * 0.1, headY + headRadius * 2.6, x + sceneWidth * 0.06, figureBottom - sceneHeight * 0.04);
+    ctx.stroke();
+
+    const faceGradient = ctx.createRadialGradient(
+      x - headRadius * 0.32, headY - headRadius * 0.38, headRadius * 0.08,
+      x, headY, headRadius * 1.25,
+    );
+    faceGradient.addColorStop(0, '#F5D6B5');
+    faceGradient.addColorStop(1, '#A9694D');
+    ctx.fillStyle = faceGradient;
+    ctx.beginPath();
+    ctx.arc(x, headY, headRadius, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = hairColor;
+    ctx.beginPath();
+    ctx.arc(x, headY - headRadius * 0.22, headRadius * 0.98, Math.PI, Math.PI * 2);
+    ctx.lineTo(x + headRadius, headY + headRadius * 0.12);
+    ctx.quadraticCurveTo(x, headY - headRadius * 0.05, x - headRadius, headY + headRadius * 0.12);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  };
+
+  drawHolyFamilyFigure(
+    centerX - sceneWidth * 0.4,
+    top + sceneHeight * 0.51,
+    '#355C82',
+    '#6F91AD',
+    '#3C2927',
+    '#F8D77A',
+  );
+  drawHolyFamilyFigure(
+    centerX + sceneWidth * 0.4,
+    top + sceneHeight * 0.49,
+    '#735138',
+    '#9B704A',
+    '#302522',
+    '#EAC875',
+  );
+
   ctx.shadowColor = '#8B5E34';
   ctx.shadowBlur = 8;
-  ctx.fillStyle = '#9B6A3C';
+  const mangerGradient = ctx.createLinearGradient(centerX - sceneWidth * 0.36, mangerY, centerX + sceneWidth * 0.36, top + sceneHeight * 0.9);
+  mangerGradient.addColorStop(0, '#B27A45');
+  mangerGradient.addColorStop(0.5, '#85552F');
+  mangerGradient.addColorStop(1, '#593C2B');
+  ctx.fillStyle = mangerGradient;
   ctx.beginPath();
   ctx.moveTo(centerX - sceneWidth * 0.36, mangerY);
   ctx.lineTo(centerX + sceneWidth * 0.36, mangerY);
@@ -709,6 +1182,8 @@ export function FloatingObjects() {
       const w = W(), h = H();
       ctx.clearRect(0, 0, w, h);
       if (isDecember) {
+        drawChristmasLights(ctx, w, t);
+        drawParol(ctx, w, t);
         drawChristmasTree(ctx, w, h, t);
         drawNativity(ctx, w, h, t);
       }
