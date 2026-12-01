@@ -369,8 +369,7 @@ export function FloatingObjects() {
     <canvas
       ref={canvasRef}
       aria-hidden="true"
-      className="absolute inset-0 w-full h-full pointer-events-none select-none"
-      style={{ zIndex: 0 }}
+      className="fixed inset-0 z-0 w-full h-full pointer-events-none select-none"
     />
   );
 }

@@ -3,7 +3,6 @@ import { ArrowRight, FileText, User, MapPin, Sparkles } from 'lucide-react';
 import { motion, useReducedMotion } from 'motion/react';
 import { PORTFOLIO_PROFILE } from '../data/portfolioData';
 import { TypeWriter } from './TypeWriter';
-import { FloatingObjects } from './FloatingObjects';
 
 interface HeroSectionProps {
   onOpenResume: () => void;
@@ -31,11 +30,8 @@ export function HeroSection({ onOpenResume }: HeroSectionProps) {
   return (
     <section
       id="objective"
-      className="relative overflow-hidden bg-gradient-to-br from-[#FCFAFA] via-[#FDF6F8] to-[#F9EFF3] text-[#18181B] border-b border-[#EAE3E6]"
+      className="relative overflow-hidden bg-gradient-to-br from-[#FCFAFA]/70 via-[#FDF6F8]/70 to-[#F9EFF3]/70 text-[#18181B] border-b border-[#EAE3E6]"
     >
-      {/* Animated canvas background */}
-      <FloatingObjects />
-
       {/* Subtle grid overlay */}
       <div
         aria-hidden="true"

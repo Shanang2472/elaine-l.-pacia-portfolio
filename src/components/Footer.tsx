@@ -8,7 +8,7 @@ export function Footer() {
   };
 
   return (
-    <footer className="no-print border-t border-[#EAE3E6] bg-white text-[#52525B]">
+    <footer className="no-print border-t border-[#EAE3E6] bg-white/80 text-[#52525B]">
       <motion.div
         initial={{ opacity: 0, y: 15 }}
         whileInView={{ opacity: 1, y: 0 }}

@@ -23,7 +23,7 @@ export function AboutSection() {
   ];
 
   return (
-    <section id="about" className="bg-[#FCFAFA] border-b border-[#EAE3E6] overflow-hidden">
+    <section id="about" className="bg-[#FCFAFA]/80 border-b border-[#EAE3E6] overflow-hidden">
       <div className="mx-auto max-w-6xl px-5 sm:px-8 py-16 md:py-24">
         {/* Section Label */}
         <motion.p

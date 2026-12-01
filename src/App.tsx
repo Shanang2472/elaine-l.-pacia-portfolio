@@ -7,6 +7,7 @@ import { EducationSection } from './components/EducationSection';
 import { ExperienceSection } from './components/ExperienceSection';
 import { Footer } from './components/Footer';
 import { HeroSection } from './components/HeroSection';
+import { FloatingObjects } from './components/FloatingObjects';
 import { MarqueeRibbon } from './components/MarqueeRibbon';
 import { Navbar } from './components/Navbar';
 import { ResumeModal } from './components/ResumeModal';
@@ -54,33 +55,37 @@ export default function App() {
   }, []);
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#FCFAFA] text-[#18181B] relative selection:bg-[#BE2A52]/15 selection:text-[#BE2A52]">
-      {/* 🚀 Sleek Scroll Progress Bar at the Top */}
-      <motion.div
-        style={{ scaleX }}
-        className="fixed top-0 left-0 right-0 h-1 bg-gradient-to-r from-[#BE2A52] via-[#E8637F] to-[#FF8FAB] origin-left z-50 pointer-events-none"
-      />
+    <div className="relative min-h-screen bg-[#FCFAFA] text-[#18181B] selection:bg-[#BE2A52]/15 selection:text-[#BE2A52]">
+      <FloatingObjects />
 
-      <Navbar
-        activeSection={activeSection}
-        onOpenResume={() => setResumeOpen(true)}
-      />
+      <div className="relative z-10 flex min-h-screen flex-col">
+        {/* 🚀 Sleek Scroll Progress Bar at the Top */}
+        <motion.div
+          style={{ scaleX }}
+          className="fixed top-0 left-0 right-0 h-1 bg-gradient-to-r from-[#BE2A52] via-[#E8637F] to-[#FF8FAB] origin-left z-50 pointer-events-none"
+        />
 
-      <main className="no-print flex-1">
-        <HeroSection onOpenResume={() => setResumeOpen(true)} />
-        <MarqueeRibbon />
-        <AboutSection />
-        <ExperienceSection />
-        <EducationSection />
-        <SkillsSection />
-        <ContactSection />
-      </main>
+        <Navbar
+          activeSection={activeSection}
+          onOpenResume={() => setResumeOpen(true)}
+        />
 
-      <Footer />
+        <main className="no-print flex-1">
+          <HeroSection onOpenResume={() => setResumeOpen(true)} />
+          <MarqueeRibbon />
+          <AboutSection />
+          <ExperienceSection />
+          <EducationSection />
+          <SkillsSection />
+          <ContactSection />
+        </main>
 
-      <AudioPlayer />
+        <Footer />
 
-      <ResumeModal isOpen={resumeOpen} onClose={() => setResumeOpen(false)} />
+        <AudioPlayer />
+
+        <ResumeModal isOpen={resumeOpen} onClose={() => setResumeOpen(false)} />
+      </div>
     </div>
   );
 }

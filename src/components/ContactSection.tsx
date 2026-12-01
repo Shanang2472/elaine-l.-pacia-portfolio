@@ -60,7 +60,7 @@ export function ContactSection() {
   return (
     <section
       id="contact"
-      className="bg-[#FAF6F7] text-[#18181B] border-b border-[#EAE3E6] overflow-hidden"
+      className="bg-[#FAF6F7]/80 text-[#18181B] border-b border-[#EAE3E6] overflow-hidden"
     >
       <div className="mx-auto max-w-6xl px-5 sm:px-8 py-16 md:py-24">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">

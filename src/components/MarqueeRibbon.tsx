@@ -18,7 +18,7 @@ export function MarqueeRibbon() {
       viewport={{ once: true }}
       transition={{ duration: 0.5 }}
       aria-hidden="true"
-      className="no-print w-full overflow-hidden border-b border-[#EAE3E6] bg-[#F7F2F4] py-3.5 select-none"
+      className="no-print w-full overflow-hidden border-b border-[#EAE3E6] bg-[#F7F2F4]/80 py-3.5 select-none"
     >
       <div className="animate-marquee flex items-center">
         {[0, 1].map((dup) => (
