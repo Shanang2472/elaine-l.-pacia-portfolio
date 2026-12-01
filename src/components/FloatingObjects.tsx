@@ -33,7 +33,11 @@ const BALLOON_COLORS: [string, string][] = [
   ['#E8637F', '#9E1F42'], // deep rose
 ];
 
-type Kind = 'petal' | 'heart' | 'balloon';
+const SNOW_COLORS = ['#FFFFFF', '#A6E5FF', '#64BCE8'];
+const GIFT_COLORS = ['#E63946', '#168A56', '#F4A261', '#7B2CBF'];
+const FIREWORK_COLORS = ['#FF3B5C', '#FFD166', '#63D471', '#73D2FF'];
+
+type Kind = 'petal' | 'heart' | 'balloon' | 'snowflake' | 'snow' | 'gift' | 'firework';
 
 interface Particle {
   kind: Kind;
@@ -46,6 +50,8 @@ interface Particle {
   size: number;
   colorIdx: number;
   opacity: number;
+  age: number;
+  life: number;
 }
 
 // ─── Path builders ────────────────────────────────────────────────────────────
@@ -238,6 +244,123 @@ function drawBalloon(ctx: CanvasRenderingContext2D, p: Particle, t: number) {
   ctx.restore();
 }
 
+function drawSnowflake(ctx: CanvasRenderingContext2D, p: Particle, t: number) {
+  const sway = Math.sin(t * 0.0005 + p.wobble) * p.wobbleAmp * 0.15;
+  const color = SNOW_COLORS[p.colorIdx % SNOW_COLORS.length];
+  const scale = 0.65 + 0.35 * p.z;
+
+  ctx.save();
+  ctx.translate(p.x + sway, p.y);
+  ctx.rotate(p.rz);
+  ctx.scale(scale, scale);
+  ctx.strokeStyle = color + hex2(p.opacity);
+  ctx.lineWidth = Math.max(1, p.size * 0.07);
+  ctx.lineCap = 'round';
+  ctx.shadowColor = '#B8D9F5';
+  ctx.shadowBlur = p.size * 0.3;
+
+  for (let arm = 0; arm < 6; arm += 1) {
+    ctx.save();
+    ctx.rotate((arm * Math.PI) / 3);
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(0, -p.size);
+
+    for (const distance of [0.55, 0.8]) {
+      const branchLength = p.size * 0.28;
+      ctx.moveTo(0, -p.size * distance);
+      ctx.lineTo(-branchLength, -p.size * (distance - 0.12));
+      ctx.moveTo(0, -p.size * distance);
+      ctx.lineTo(branchLength, -p.size * (distance - 0.12));
+    }
+
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  ctx.restore();
+}
+
+function drawSnow(ctx: CanvasRenderingContext2D, p: Particle) {
+  const color = SNOW_COLORS[p.colorIdx % SNOW_COLORS.length];
+  const scale = 0.65 + 0.35 * p.z;
+
+  ctx.save();
+  ctx.globalAlpha = p.opacity;
+  ctx.fillStyle = color;
+  ctx.shadowColor = '#B8D9F5';
+  ctx.shadowBlur = p.size * 1.5;
+  ctx.beginPath();
+  ctx.arc(p.x, p.y, p.size * scale, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+
+function drawGift(ctx: CanvasRenderingContext2D, p: Particle, t: number) {
+  const size = p.size;
+  const sway = Math.sin(t * 0.0007 + p.wobble) * p.wobbleAmp * 0.12;
+  const boxColor = GIFT_COLORS[p.colorIdx % GIFT_COLORS.length];
+
+  ctx.save();
+  ctx.translate(p.x + sway, p.y);
+  ctx.rotate(p.rz * 0.2);
+  ctx.globalAlpha = p.opacity;
+  ctx.shadowColor = '#7A1535';
+  ctx.shadowBlur = 10;
+
+  ctx.fillStyle = boxColor;
+  ctx.fillRect(-size, -size * 0.05, size * 2, size * 1.25);
+  ctx.fillRect(-size * 1.12, -size * 0.32, size * 2.24, size * 0.34);
+
+  ctx.shadowBlur = 0;
+  ctx.fillStyle = '#FFF1B8';
+  ctx.fillRect(-size * 0.11, -size * 0.32, size * 0.22, size * 1.52);
+  ctx.fillRect(-size * 1.12, -size * 0.2, size * 2.24, size * 0.12);
+
+  ctx.lineWidth = Math.max(1.5, size * 0.12);
+  ctx.strokeStyle = '#FFF1B8';
+  ctx.beginPath();
+  ctx.ellipse(-size * 0.2, -size * 0.42, size * 0.2, size * 0.12, -0.5, 0, Math.PI * 2);
+  ctx.ellipse(size * 0.2, -size * 0.42, size * 0.2, size * 0.12, 0.5, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawFirework(ctx: CanvasRenderingContext2D, p: Particle) {
+  const progress = p.age / p.life;
+  const brightness = Math.sin(progress * Math.PI);
+  const radius = p.size * (0.3 + progress * 0.7);
+  const color = FIREWORK_COLORS[p.colorIdx % FIREWORK_COLORS.length];
+
+  ctx.save();
+  ctx.translate(p.x, p.y);
+  ctx.globalAlpha = p.opacity * brightness;
+  ctx.strokeStyle = color;
+  ctx.fillStyle = '#FFF7D6';
+  ctx.lineWidth = 2.5;
+  ctx.lineCap = 'round';
+  ctx.shadowColor = color;
+  ctx.shadowBlur = 16;
+
+  for (let ray = 0; ray < 12; ray += 1) {
+    ctx.save();
+    ctx.rotate((ray * Math.PI) / 6);
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(0, -radius);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(0, -radius, 2.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  ctx.beginPath();
+  ctx.arc(0, 0, 4, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+
 // ─── Particle factory ─────────────────────────────────────────────────────────
 
 function makeParticle(kind: Kind, W: number, H: number, fromTop = false): Particle {
@@ -245,20 +368,32 @@ function makeParticle(kind: Kind, W: number, H: number, fromTop = false): Partic
     petal:   [14, 38],
     heart:   [22, 42],   // hearts are bigger so they're clearly visible
     balloon: [22, 40],
+    snowflake: [12, 24],
+    snow: [2, 5],
+    gift: [14, 22],
+    firework: [28, 48],
   };
   const [sMin, sMax] = sizes[kind];
+  const life = rand(100, 160);
 
-  // Balloons rise or fall very slowly; petals/hearts fall normally
   const vy = kind === 'balloon'
-    ? rand(-0.6, 0.3)   // mostly rising
-    : rand(0.5, 1.5);
+    ? rand(-0.6, 0.3)
+    : kind === 'firework'
+      ? 0
+      : kind === 'gift'
+        ? rand(0.25, 0.65)
+    : kind === 'snowflake'
+      ? rand(0.35, 0.9)
+      : rand(0.5, 1.5);
 
   return {
     kind,
     x: rand(0, W),
-    y: fromTop
-      ? rand(-200, -20)
-      : kind === 'balloon' ? rand(H * 0.2, H * 1.1) : rand(-H, H),
+    y: kind === 'firework'
+      ? rand(H * 0.12, H * 0.68)
+      : fromTop
+        ? rand(-200, -20)
+        : kind === 'balloon' ? rand(H * 0.2, H * 1.1) : rand(-H, H),
     z: rand(0, 1),
     rx:  rand(0, Math.PI * 2),
     ry:  rand(0, Math.PI * 2),
@@ -267,13 +402,17 @@ function makeParticle(kind: Kind, W: number, H: number, fromTop = false): Partic
     dry: rand(-0.016, 0.016),
     drz: kind === 'balloon' ? rand(-0.004, 0.004) : rand(-0.009, 0.009),
     vy,
-    vx: rand(-0.25, 0.25),
+    vx: kind === 'firework' ? 0 : rand(-0.25, 0.25),
     vz: rand(-0.002, 0.002),
     wobble:    rand(0, Math.PI * 2),
     wobbleAmp: rand(10, 30),
     size: rand(sMin, sMax),
     colorIdx: Math.floor(rand(0, 10)), // ample range
-    opacity: kind === 'heart' ? rand(0.75, 1.0) : rand(0.55, 0.9),
+    opacity: ['heart', 'gift', 'firework', 'snowflake'].includes(kind)
+      ? rand(0.85, 1)
+      : rand(0.65, 0.95),
+    age: kind === 'firework' ? rand(0, life) : 0,
+    life,
   };
 }
 
@@ -282,6 +421,20 @@ const COUNTS: Record<Kind, number> = {
   petal:   22,
   heart:   16,
   balloon: 10,
+  snowflake: 0,
+  snow: 0,
+  gift: 0,
+  firework: 0,
+};
+
+const DECEMBER_COUNTS: Record<Kind, number> = {
+  petal: 0,
+  heart: 0,
+  balloon: 0,
+  snowflake: 20,
+  snow: 32,
+  gift: 8,
+  firework: 6,
 };
 
 // ─── Component ────────────────────────────────────────────────────────────────
@@ -309,9 +462,9 @@ export function FloatingObjects() {
     const W = () => canvas.offsetWidth;
     const H = () => canvas.offsetHeight;
 
-    // Spawn all kinds
-    const all: Particle[] = (Object.keys(COUNTS) as Kind[]).flatMap((kind) =>
-      Array.from({ length: COUNTS[kind] }, () => makeParticle(kind, W(), H(), false)),
+    const counts = new Date().getMonth() === 11 ? DECEMBER_COUNTS : COUNTS;
+    const all: Particle[] = (Object.keys(counts) as Kind[]).flatMap((kind) =>
+      Array.from({ length: counts[kind] }, () => makeParticle(kind, W(), H(), false)),
     );
     // Sort by depth: far objects draw first
     all.sort((a, b) => a.z - b.z);
@@ -330,6 +483,7 @@ export function FloatingObjects() {
         p.rx += p.drx;
         p.ry += p.dry;
         p.rz += p.drz;
+        if (p.kind === 'firework') p.age += 1;
 
         // Micro-flutter (only petals/hearts)
         if (p.kind !== 'balloon') {
@@ -340,9 +494,16 @@ export function FloatingObjects() {
         }
 
         // Recycle: balloons recycle at top (they rise), others at bottom
-        const offscreen = p.kind === 'balloon' ? p.y < -300 : p.y > h + 100;
+        const offscreen = p.kind === 'balloon'
+          ? p.y < -300
+          : p.kind === 'firework'
+            ? p.age >= p.life
+            : p.y > h + 100;
         if (offscreen) {
-          Object.assign(p, makeParticle(p.kind, w, h, p.kind !== 'balloon'));
+          Object.assign(
+            p,
+            makeParticle(p.kind, w, h, p.kind !== 'balloon' && p.kind !== 'firework'),
+          );
           if (p.kind === 'balloon') {
             p.y  = h + rand(20, 80); // re-enter from bottom
             p.vy = rand(-0.7, -0.2); // ensure it's rising
@@ -353,6 +514,10 @@ export function FloatingObjects() {
         if (p.kind === 'petal')   drawPetal(ctx, p, t);
         if (p.kind === 'heart')   drawHeart(ctx, p, t);
         if (p.kind === 'balloon') drawBalloon(ctx, p, t);
+        if (p.kind === 'snowflake') drawSnowflake(ctx, p, t);
+        if (p.kind === 'snow') drawSnow(ctx, p);
+        if (p.kind === 'gift') drawGift(ctx, p, t);
+        if (p.kind === 'firework') drawFirework(ctx, p);
       });
 
       rafRef.current = requestAnimationFrame(tick);
