@@ -16,8 +16,6 @@ const NEEDLES = Array.from({ length: 28 }, (_, index) => {
 }).join(' ');
 
 export function ChristmasGarland() {
-  if (new Date().getMonth() !== 11) return null;
-
   return (
     <svg
       aria-hidden="true"

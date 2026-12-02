@@ -1167,8 +1167,11 @@ export function FloatingObjects() {
     const W = () => canvas.offsetWidth;
     const H = () => canvas.offsetHeight;
 
-    const counts = new Date().getMonth() === 11 ? DECEMBER_COUNTS : COUNTS;
-    const isDecember = new Date().getMonth() === 11;
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const counts = reduceMotion
+      ? { ...DECEMBER_COUNTS, snow: 12, snowflake: 8, gift: 3, firework: 0 }
+      : DECEMBER_COUNTS;
+    const isDecember = true;
     const all: Particle[] = (Object.keys(counts) as Kind[]).flatMap((kind) =>
       Array.from({ length: counts[kind] }, () => makeParticle(kind, W(), H(), false)),
     );
@@ -1246,7 +1249,7 @@ export function FloatingObjects() {
     <canvas
       ref={canvasRef}
       aria-hidden="true"
-      className="fixed inset-0 z-0 w-full h-full pointer-events-none select-none"
+      className="fixed inset-0 z-[5] w-full h-full pointer-events-none select-none"
     />
   );
 }

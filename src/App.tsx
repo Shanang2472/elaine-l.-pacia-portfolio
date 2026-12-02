@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { motion, useScroll, useSpring } from 'motion/react';
 import { AboutSection } from './components/AboutSection';
 import { AudioPlayer } from './components/AudioPlayer';
@@ -13,6 +13,12 @@ import { Navbar } from './components/Navbar';
 import { ResumeModal } from './components/ResumeModal';
 import { SkillsSection } from './components/SkillsSection';
 import { NAV_LINKS } from './data/portfolioData';
+
+const ChristmasExperience = lazy(() =>
+  import('./components/ChristmasExperience').then((module) => ({
+    default: module.ChristmasExperience,
+  })),
+);
 
 export default function App() {
   const [activeSection, setActiveSection] = useState<string>('objective');
@@ -55,8 +61,10 @@ export default function App() {
   }, []);
 
   return (
-    <div className="relative min-h-screen bg-[#FCFAFA] text-[#18181B] selection:bg-[#BE2A52]/15 selection:text-[#BE2A52]">
+    <div className="christmas-theme relative min-h-screen bg-[#FCFAFA] text-[#18181B] selection:bg-[#BE2A52]/15 selection:text-[#BE2A52]">
       <FloatingObjects />
+      <div className="christmas-cinematic-wash" aria-hidden="true" />
+      <div className="christmas-cinematic-vignette" aria-hidden="true" />
 
       <div className="relative z-10 flex min-h-screen flex-col">
         {/* 🚀 Sleek Scroll Progress Bar at the Top */}
@@ -71,6 +79,20 @@ export default function App() {
         />
 
         <main className="no-print flex-1">
+          <Suspense
+            fallback={
+              <section className="christmas-experience christmas-loading" aria-label="Christmas tree scene loading">
+                <div className="christmas-scene">
+                  <div className="christmas-scene-fallback" aria-hidden="true" />
+                </div>
+                <div className="christmas-scene-bottom">
+                  <div className="christmas-controls" role="status">Loading the Christmas scene...</div>
+                </div>
+              </section>
+            }
+          >
+            <ChristmasExperience />
+          </Suspense>
           <HeroSection onOpenResume={() => setResumeOpen(true)} />
           <MarqueeRibbon />
           <AboutSection />
