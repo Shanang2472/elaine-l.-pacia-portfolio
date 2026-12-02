@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { ArrowRight, Check, Briefcase } from 'lucide-react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { EXPERIENCE_LIST } from '../data/portfolioData';
-import { ChristmasGarland } from './ChristmasGarland';
 
 export function ExperienceSection() {
   const [selectedId, setSelectedId] = useState<string>(EXPERIENCE_LIST[0].id);
@@ -60,7 +59,6 @@ export function ExperienceSection() {
         transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
         className="relative grid grid-cols-1 lg:grid-cols-12 rounded-2xl border border-[#EAE3E6] bg-white overflow-hidden shadow-sm"
       >
-        <ChristmasGarland />
         {/* Left Role Selector Index */}
         <div
           role="tablist"

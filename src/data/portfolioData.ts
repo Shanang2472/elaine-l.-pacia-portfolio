@@ -36,7 +36,7 @@ export const PORTFOLIO_PROFILE = {
   kicker: 'Cainta, Rizal · Administrative & Operations',
   headline: 'Organized, adaptable, and ready to contribute.',
   objective:
-    'To attain professional work experience that will be helpful to enhance my skills and ability',
+    'To gain professional experience while continuing to strengthen my administrative, organizational, and communication skills.',
   portraitPath: '/assets/aistudio/1795487186968_b4b9a9eb.jpg',
   contact: {
     phone: '09674437658',

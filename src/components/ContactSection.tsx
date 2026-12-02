@@ -2,7 +2,6 @@ import { useState, type FormEvent } from 'react';
 import { Check, Copy, Mail, MapPin, Phone, Send, MessageSquare } from 'lucide-react';
 import { motion, useReducedMotion } from 'motion/react';
 import { PORTFOLIO_PROFILE } from '../data/portfolioData';
-import { ChristmasGarland } from './ChristmasGarland';
 
 type CopyField = 'phone' | 'email' | 'address' | 'message' | null;
 
@@ -93,7 +92,6 @@ export function ContactSection() {
             </div>
 
             <div className="relative rounded-2xl border border-[#EAE3E6] bg-white shadow-xs overflow-hidden">
-              <ChristmasGarland />
               {/* Phone */}
               <div className="flex items-center justify-between gap-4 p-5 hover:bg-[#FAF4F6] transition-colors">
                 <div className="min-w-0">
@@ -355,7 +353,6 @@ export function ContactSection() {
                 </button>
               </div>
             </form>
-            <ChristmasGarland />
           </motion.div>
         </div>
       </div>

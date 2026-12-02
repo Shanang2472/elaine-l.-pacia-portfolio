@@ -10,6 +10,7 @@ interface NavbarProps {
 
 const NAV_DESCRIPTIONS: Record<string, string> = {
   objective: 'Career direction & introduction',
+  about: 'Personal introduction',
   experience: 'Work history & responsibilities',
   education: 'Academic background timeline',
   skills: 'Core competencies & languages',

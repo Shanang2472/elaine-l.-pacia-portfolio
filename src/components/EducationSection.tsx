@@ -1,7 +1,6 @@
 import { EDUCATION_LIST } from '../data/portfolioData';
 import { motion, useReducedMotion } from 'motion/react';
 import { GraduationCap, MapPin } from 'lucide-react';
-import { ChristmasGarland } from './ChristmasGarland';
 
 export function EducationSection() {
   const shouldReduceMotion = useReducedMotion();
@@ -48,7 +47,6 @@ export function EducationSection() {
         transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
         className="relative rounded-2xl border border-[#EAE3E6] bg-white shadow-sm overflow-hidden"
       >
-        <ChristmasGarland />
         <div className="divide-y divide-[#EAE3E6]">
           {EDUCATION_LIST.map((edu, idx) => (
             <motion.div

@@ -3,7 +3,6 @@ import { ArrowRight, FileText, User, MapPin, Sparkles } from 'lucide-react';
 import { motion, useReducedMotion } from 'motion/react';
 import { PORTFOLIO_PROFILE } from '../data/portfolioData';
 import { TypeWriter } from './TypeWriter';
-import { ChristmasGarland } from './ChristmasGarland';
 
 interface HeroSectionProps {
   onOpenResume: () => void;
@@ -113,7 +112,6 @@ export function HeroSection({ onOpenResume }: HeroSectionProps) {
               transition={{ duration: 0.5, delay: 0.15, ease: [0.16, 1, 0.3, 1] }}
               className="relative rounded-2xl border border-[#EAE3E6] bg-white/90 backdrop-blur-sm p-6 sm:p-7 shadow-sm"
             >
-              <ChristmasGarland />
               {/* Rose accent bar */}
               <span
                 aria-hidden="true"
@@ -174,7 +172,6 @@ export function HeroSection({ onOpenResume }: HeroSectionProps) {
 
               {/* Portrait card */}
               <div className="relative flex flex-col rounded-t-[160px] rounded-b-2xl border border-[#EAE3E6] bg-white/90 backdrop-blur-sm p-3.5 sm:p-4 shadow-xl shadow-[#BE2A52]/08">
-                <ChristmasGarland />
                 <div className="relative aspect-square lg:aspect-auto lg:h-full lg:min-h-[380px] w-full overflow-hidden rounded-t-[150px] rounded-b-xl bg-gradient-to-b from-[#F6F1F3] to-[#EDE0E6]">
                   {!imageError ? (
                     <img
@@ -222,7 +219,6 @@ export function HeroSection({ onOpenResume }: HeroSectionProps) {
           transition={{ duration: 0.55, delay: 0.35, ease: [0.16, 1, 0.3, 1] }}
           className="relative mt-12 grid grid-cols-2 lg:grid-cols-4 rounded-2xl border border-[#EAE3E6] bg-white/80 backdrop-blur-sm shadow-sm overflow-hidden"
         >
-          <ChristmasGarland />
           {PORTFOLIO_PROFILE.summaryFacts.map((item, idx) => (
             <div
               key={item.label}
@@ -230,7 +226,6 @@ export function HeroSection({ onOpenResume }: HeroSectionProps) {
                 idx % 2 === 1 ? 'border-l border-[#EAE3E6]' : ''
               } ${idx >= 2 ? 'border-t lg:border-t-0 lg:border-l border-[#EAE3E6]' : ''}`}
             >
-              <ChristmasGarland />
               <p className="font-mono text-[11px] text-[#71717A] tabular-nums">
                 0{idx + 1} · {item.label}
               </p>
